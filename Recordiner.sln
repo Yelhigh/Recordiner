@@ -1,0 +1,25 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37012.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recordiner", "Recordiner.csproj", "{FB0E6675-FA1B-4201-953E-CFE7305C53E5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FB0E6675-FA1B-4201-953E-CFE7305C53E5}.Debug|x64.ActiveCfg = Debug|x64
+		{FB0E6675-FA1B-4201-953E-CFE7305C53E5}.Debug|x64.Build.0 = Debug|x64
+		{FB0E6675-FA1B-4201-953E-CFE7305C53E5}.Release|x64.ActiveCfg = Release|x64
+		{FB0E6675-FA1B-4201-953E-CFE7305C53E5}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DF5871EA-C40F-4326-8CAC-B0C0CB506C20}
+	EndGlobalSection
+EndGlobal
