@@ -10,7 +10,12 @@ public interface IScreenRecorder : IAsyncDisposable
 {
     string OutputFile { get; }
 
-    Task StartAsync(IReadOnlyList<VideoSource> sources, string outputFile, AppSettings settings, CancellationToken cancellationToken = default);
+    Task StartAsync(
+        IReadOnlyList<VideoSource> sources,
+        string outputFile,
+        AppSettings settings,
+        AudioDevice? embeddedAudioDevice = null,
+        CancellationToken cancellationToken = default);
 
     Task StopAsync();
 

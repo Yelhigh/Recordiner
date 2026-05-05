@@ -1,4 +1,5 @@
-using System.Windows;
+﻿using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,16 +13,22 @@ using Recordiner.Infrastructure.Settings;
 using Recordiner.Infrastructure.UI;
 using Recordiner.Presentation.ViewModels;
 using Recordiner.Presentation.Views;
+using Wpf.Ui.Appearance;
 
 namespace Recordiner;
 
 public partial class App : Application
 {
+    /// <summary>Brand accent color sampled directly from the Yelhigh logo (#FEF200).</summary>
+    public static readonly Color BrandAccent = Color.FromRgb(0xFE, 0xF2, 0x00);
+
     private IHost? _host;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        ApplicationAccentColorManager.Apply(BrandAccent, ApplicationTheme.Dark);
 
         _host = Host.CreateDefaultBuilder()
             .ConfigureLogging(logging =>

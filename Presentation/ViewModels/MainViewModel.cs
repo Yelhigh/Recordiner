@@ -130,11 +130,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
             _audioById.Clear();
             AudioDevices.Clear();
+            var embeddedId = _settings.Current.EmbeddedAudioDeviceId;
             foreach (var d in audioDevices)
             {
                 var vm = new AudioDeviceViewModel(d)
                 {
-                    IsSelected = keepAudio.Contains(d.Id) || _settings.Current.SelectedAudioDeviceIds.Contains(d.Id)
+                    IsSelected = keepAudio.Contains(d.Id) || _settings.Current.SelectedAudioDeviceIds.Contains(d.Id),
+                    IsEmbeddedInVideo = d.Id == embeddedId
                 };
                 AudioDevices.Add(vm);
                 _audioById[d.Id] = vm;
@@ -211,6 +213,30 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    [RelayCommand]
+    private void ToggleEmbedAudio(AudioDeviceViewModel? device)
+    {
+        if (device is null) return;
+
+        var turnOn = !device.IsEmbeddedInVideo;
+
+        foreach (var d in AudioDevices)
+            d.IsEmbeddedInVideo = false;
+
+        if (turnOn)
+        {
+            device.IsEmbeddedInVideo = true;
+            device.IsSelected = true; // can't embed audio you don't record
+            _settings.Current.EmbeddedAudioDeviceId = device.Id;
+        }
+        else
+        {
+            _settings.Current.EmbeddedAudioDeviceId = null;
+        }
+
+        _settings.Save();
     }
 
     [RelayCommand]

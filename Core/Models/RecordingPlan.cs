@@ -10,4 +10,5 @@ public sealed record RecordingPlan(
     string FileNamePrefix,
     IReadOnlyList<VideoSource> VideoSources,
     IReadOnlyList<AudioDevice> AudioDevices,
+    AudioDevice? EmbeddedAudioDevice,
     AppSettings Settings);

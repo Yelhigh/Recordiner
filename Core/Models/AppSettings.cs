@@ -36,4 +36,11 @@ public sealed class AppSettings
     public IList<string> SelectedVideoSourceIds { get; set; } = new List<string>();
 
     public string? PreferredVideoSourceId { get; set; }
+
+    /// <summary>
+    /// Optional. The ID of the audio device whose stream is muxed directly into
+    /// the screen recording's MP4 (so the .mp4 has audio). The same device is
+    /// still recorded to its own WAV for editing.
+    /// </summary>
+    public string? EmbeddedAudioDeviceId { get; set; }
 }

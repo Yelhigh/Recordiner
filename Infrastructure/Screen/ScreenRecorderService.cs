@@ -2,8 +2,10 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Recordiner.Core.Abstractions;
 using Recordiner.Core.Enums;
-using Recordiner.Core.Models;
 using ScreenRecorderLib;
+using AppSettings = Recordiner.Core.Models.AppSettings;
+using AudioDevice = Recordiner.Core.Models.AudioDevice;
+using VideoSource = Recordiner.Core.Models.VideoSource;
 using CoreVideoEncoder = Recordiner.Core.Enums.VideoEncoder;
 
 namespace Recordiner.Infrastructure.Screen;
@@ -30,7 +32,12 @@ public sealed class ScreenRecorderService : IScreenRecorder
 
     public event EventHandler<string>? Failed;
 
-    public Task StartAsync(IReadOnlyList<VideoSource> sources, string outputFile, AppSettings settings, CancellationToken cancellationToken = default)
+    public Task StartAsync(
+        IReadOnlyList<VideoSource> sources,
+        string outputFile,
+        AppSettings settings,
+        AudioDevice? embeddedAudioDevice = null,
+        CancellationToken cancellationToken = default)
     {
         if (_disposed) throw new ObjectDisposedException(nameof(ScreenRecorderService));
         if (sources is null || sources.Count == 0)
@@ -40,7 +47,7 @@ public sealed class ScreenRecorderService : IScreenRecorder
         var folder = Path.GetDirectoryName(outputFile);
         if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
 
-        var options = BuildOptions(sources, settings);
+        var options = BuildOptions(sources, settings, embeddedAudioDevice);
 
         _recordingStartedTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         _recordingFinishedTcs = new TaskCompletionSource<RecorderStopOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -92,7 +99,7 @@ public sealed class ScreenRecorderService : IScreenRecorder
         return ValueTask.CompletedTask;
     }
 
-    private static RecorderOptions BuildOptions(IReadOnlyList<VideoSource> sources, AppSettings settings)
+    private static RecorderOptions BuildOptions(IReadOnlyList<VideoSource> sources, AppSettings settings, AudioDevice? embedded)
     {
         var recordingSources = new List<RecordingSourceBase>(sources.Count);
         foreach (var s in sources)
@@ -136,7 +143,7 @@ public sealed class ScreenRecorderService : IScreenRecorder
                 IsMp4FastStartEnabled = true,
                 IsFixedFramerate = false
             },
-            AudioOptions = new AudioOptions { IsAudioEnabled = false },
+            AudioOptions = BuildAudioOptions(embedded),
             MouseOptions = new MouseOptions
             {
                 IsMousePointerEnabled = settings.CaptureCursor,
@@ -150,6 +157,30 @@ public sealed class ScreenRecorderService : IScreenRecorder
             },
             LogOptions = new LogOptions { IsLogEnabled = false }
         };
+    }
+
+    private static AudioOptions BuildAudioOptions(AudioDevice? embedded)
+    {
+        if (embedded is null)
+        {
+            return new AudioOptions { IsAudioEnabled = false };
+        }
+
+        var opts = new AudioOptions
+        {
+            IsAudioEnabled = true,
+            Bitrate = AudioBitrate.bitrate_192kbps,
+            Channels = AudioChannels.Stereo,
+            IsOutputDeviceEnabled = embedded.Kind == Recordiner.Core.Enums.AudioDeviceKind.Render,
+            IsInputDeviceEnabled = embedded.Kind == Recordiner.Core.Enums.AudioDeviceKind.Capture,
+        };
+
+        if (embedded.Kind == Recordiner.Core.Enums.AudioDeviceKind.Render)
+            opts.AudioOutputDevice = embedded.Id;
+        else
+            opts.AudioInputDevice = embedded.Id;
+
+        return opts;
     }
 
     private static (int bitrate, int quality) QualityPreset(VideoQualityPreset preset) => preset switch

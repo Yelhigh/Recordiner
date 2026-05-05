@@ -65,7 +65,11 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
             : settings.OutputFolder;
         Directory.CreateDirectory(sessionFolder);
 
-        _plan = new RecordingPlan(startedAt, sessionFolder, prefix, videoSources, audioDevices, settings);
+        var embedded = !string.IsNullOrEmpty(settings.EmbeddedAudioDeviceId)
+            ? audioDevices.FirstOrDefault(a => a.Id == settings.EmbeddedAudioDeviceId)
+            : null;
+
+        _plan = new RecordingPlan(startedAt, sessionFolder, prefix, videoSources, audioDevices, embedded, settings);
         _startedAtLocal = startedAt;
 
         try
@@ -73,7 +77,7 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
             if (videoSources.Count > 0)
             {
                 var screenFile = ResolveFilePath(sessionFolder, settings, prefix, "screen", "mp4");
-                await _screenRecorder.StartAsync(videoSources, screenFile, settings, cancellationToken).ConfigureAwait(false);
+                await _screenRecorder.StartAsync(videoSources, screenFile, settings, embedded, cancellationToken).ConfigureAwait(false);
             }
 
             foreach (var device in audioDevices)

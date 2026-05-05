@@ -1,4 +1,4 @@
-<Application x:Class="Recordiner.App"
+﻿<Application x:Class="Recordiner.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -16,6 +16,23 @@
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityInvert" Invert="True" />
             <conv:PeakToBrushConverter x:Key="PeakToBrush" />
             <conv:TimeSpanToStringConverter x:Key="TimeSpanToString" />
+
+            <!-- Yelhigh brand palette (logo: #FEF200 on #000000) -->
+            <Color x:Key="BrandAccentColor">#FEF200</Color>
+            <Color x:Key="BrandAccentDimColor">#B8AE00</Color>
+            <Color x:Key="BrandSurfaceColor">#0E0E10</Color>
+            <Color x:Key="BrandSurfaceRaisedColor">#16161A</Color>
+
+            <SolidColorBrush x:Key="BrandAccentBrush" Color="{StaticResource BrandAccentColor}" />
+            <SolidColorBrush x:Key="BrandAccentDimBrush" Color="{StaticResource BrandAccentDimColor}" />
+            <SolidColorBrush x:Key="BrandSurfaceBrush" Color="{StaticResource BrandSurfaceColor}" />
+            <SolidColorBrush x:Key="BrandSurfaceRaisedBrush" Color="{StaticResource BrandSurfaceRaisedColor}" />
+
+            <!-- Override WPF-UI brushes that ApplicationAccentColorManager does not always recompute correctly for bright accents -->
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#000000" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#000000" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#66000000" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorSelectedTextBrush" Color="#000000" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

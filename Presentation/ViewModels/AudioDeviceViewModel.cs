@@ -12,6 +12,9 @@ public sealed partial class AudioDeviceViewModel : ObservableObject
     [ObservableProperty]
     private float _peak;
 
+    [ObservableProperty]
+    private bool _isEmbeddedInVideo;
+
     public AudioDeviceViewModel(AudioDevice device)
     {
         Device = device;

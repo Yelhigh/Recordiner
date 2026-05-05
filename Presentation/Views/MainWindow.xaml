@@ -11,6 +11,7 @@
                  Title="Recordiner"
                  Height="780" Width="1080"
                  MinHeight="640" MinWidth="900"
+                 Icon="pack://application:,,,/Assets/Logo.png"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
@@ -31,13 +32,21 @@
         </Grid.RowDefinitions>
 
         <!-- Title bar -->
-        <ui:TitleBar Grid.Row="0" Title="Recordiner" ShowMaximize="True" ShowMinimize="True">
+        <ui:TitleBar Grid.Row="0" Title="" ShowMaximize="True" ShowMinimize="True">
             <ui:TitleBar.Header>
                 <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                    <Ellipse Width="10" Height="10" Margin="0,0,8,0">
+                    <Image Source="pack://application:,,,/Assets/Logo.png"
+                           Width="22" Height="22"
+                           Margin="0,0,10,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock VerticalAlignment="Center" FontSize="14">
+                        <Run Text="Recordiner"
+                             Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </TextBlock>
+                    <Ellipse Width="9" Height="9" Margin="14,0,6,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="#666" />
+                                <Setter Property="Fill" Value="Transparent" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsRecording}" Value="True">
                                         <Setter Property="Fill" Value="#E74C3C" />
@@ -46,7 +55,11 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="Recordiner" FontWeight="SemiBold" />
+                    <TextBlock VerticalAlignment="Center"
+                               FontSize="12"
+                               Opacity="0.55"
+                               Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}"
+                               Text="REC" />
                 </StackPanel>
             </ui:TitleBar.Header>
         </ui:TitleBar>
@@ -271,7 +284,18 @@
                                 <DataTemplate DataType="{x:Type vm:AudioDeviceViewModel}">
                                     <Border Padding="10,8" Margin="0,0,0,6"
                                             Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                                            CornerRadius="6">
+                                            CornerRadius="6"
+                                            BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEmbeddedInVideo}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource BrandAccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -282,6 +306,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <CheckBox Grid.Column="0"
                                                           VerticalAlignment="Center"
@@ -290,10 +315,63 @@
                                                     <TextBlock Text="{Binding FriendlyName}"
                                                                FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding KindLabel}"
-                                                               Opacity="0.6" FontSize="12" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding KindLabel}"
+                                                                   Opacity="0.6" FontSize="12" />
+                                                        <TextBlock Text=" · in video"
+                                                                   FontSize="12"
+                                                                   Foreground="{DynamicResource BrandAccentBrush}"
+                                                                   FontWeight="SemiBold"
+                                                                   Visibility="{Binding IsEmbeddedInVideo, Converter={StaticResource BoolToVisibility}}" />
+                                                    </StackPanel>
                                                 </StackPanel>
-                                                <ui:Badge Grid.Column="2"
+                                                <Button Grid.Column="2"
+                                                        Margin="6,0,0,0"
+                                                        Padding="0"
+                                                        BorderThickness="0"
+                                                        Background="Transparent"
+                                                        Cursor="Hand"
+                                                        VerticalAlignment="Center"
+                                                        ToolTip="Use this audio as the soundtrack of the screen recording (still saved to its own .wav)"
+                                                        Command="{Binding DataContext.ToggleEmbedAudioCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Border x:Name="EmbedBadge"
+                                                            Padding="8,4"
+                                                            CornerRadius="4"
+                                                            BorderThickness="1">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsEmbeddedInVideo}" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource BrandAccentBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource BrandAccentBrush}" />
+                                                                        <Setter Property="TextElement.Foreground" Value="Black" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ui:SymbolIcon Symbol="Link24" FontSize="13" />
+                                                            <TextBlock Margin="4,0,0,0" FontSize="11" VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="Mux" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsEmbeddedInVideo}" Value="True">
+                                                                                <Setter Property="Text" Value="In video" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Button>
+                                                <ui:Badge Grid.Column="3"
+                                                          Margin="6,0,0,0"
                                                           Content="Default"
                                                           Appearance="Success"
                                                           VerticalAlignment="Center"
