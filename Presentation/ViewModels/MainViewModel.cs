@@ -67,6 +67,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         _meter.LevelsChanged += OnLevelsChanged;
         _orchestrator.StateChanged += OnRecordingStateChanged;
+        _orchestrator.TrackWarning += OnTrackWarning;
         _devices.DevicesChanged += OnDevicesChanged;
 
         _elapsedTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(250) };
@@ -287,6 +288,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         });
     }
 
+    private void OnTrackWarning(object? sender, RecordingTrackWarningEventArgs e)
+    {
+        _logger.LogWarning("Track warning {Kind} for {Device}: {Msg}",
+            e.Kind, e.Device.FriendlyName, e.Message);
+        _ui.Post(() => ErrorMessage = e.Message);
+    }
+
     private void OnDevicesChanged(object? sender, EventArgs e) => _ui.Post(() => _ = RefreshDevicesAsync(silent: true));
 
     private void OnSelectionListChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -306,6 +314,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _elapsedTimer.Stop();
         _meter.LevelsChanged -= OnLevelsChanged;
         _orchestrator.StateChanged -= OnRecordingStateChanged;
+        _orchestrator.TrackWarning -= OnTrackWarning;
         _devices.DevicesChanged -= OnDevicesChanged;
         _meter.Dispose();
         await _orchestrator.DisposeAsync().ConfigureAwait(false);

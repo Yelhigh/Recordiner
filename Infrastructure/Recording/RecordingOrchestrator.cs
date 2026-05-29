@@ -44,6 +44,8 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
 
     public event EventHandler<RecordingStateChangedEventArgs>? StateChanged;
 
+    public event EventHandler<RecordingTrackWarningEventArgs>? TrackWarning;
+
     public async Task<RecordingResult> StartAsync(
         IReadOnlyList<VideoSource> videoSources,
         IReadOnlyList<AudioDevice> audioDevices,
@@ -86,6 +88,7 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
                 var safeName = SanitizeFileName(device.FriendlyName);
                 var audioFile = ResolveFilePath(sessionFolder, settings, prefix, $"{label}_{safeName}", "wav");
                 var recorder = _audioFactory.Create(device, audioFile, settings);
+                recorder.Warning += OnRecorderWarning;
                 _activeAudio.Add(recorder);
                 await recorder.StartAsync(cancellationToken).ConfigureAwait(false);
             }
@@ -118,13 +121,31 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
                 artifacts.Add(BuildArtifact("Screen", _screenRecorder.OutputFile));
 
             await Task.WhenAll(_activeAudio.Select(static r => r.StopAsync())).ConfigureAwait(false);
+            var silentTracks = new List<string>();
             foreach (var rec in _activeAudio)
             {
+                if (!rec.HasReceivedAudio)
+                {
+                    silentTracks.Add(rec.Device.FriendlyName);
+                    continue;
+                }
+
                 if (File.Exists(rec.OutputFile))
                 {
                     var label = rec.Device.Kind == AudioDeviceKind.Render ? "System" : "Mic";
                     artifacts.Add(BuildArtifact($"{label}: {rec.Device.FriendlyName}", rec.OutputFile));
                 }
+            }
+
+            if (silentTracks.Count > 0)
+            {
+                var devices = string.Join(", ", silentTracks);
+                error = error is null
+                    ? $"No audio was captured from: {devices}. The device may be held in ASIO exclusive mode by another app."
+                    : error + $" Also, no audio captured from: {devices}.";
+                _logger.LogWarning(
+                    "Recording finished with {Count} silent track(s): {Devices}",
+                    silentTracks.Count, devices);
             }
         }
         catch (Exception ex)
@@ -136,6 +157,7 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
         {
             foreach (var rec in _activeAudio)
             {
+                try { rec.Warning -= OnRecorderWarning; } catch { }
                 try { await rec.DisposeAsync().ConfigureAwait(false); } catch { }
             }
             _activeAudio.Clear();
@@ -160,10 +182,23 @@ public sealed class RecordingOrchestrator : IRecordingOrchestrator
         try { await _screenRecorder.StopAsync().ConfigureAwait(false); } catch { }
         foreach (var rec in _activeAudio)
         {
+            try { rec.Warning -= OnRecorderWarning; } catch { }
             try { await rec.StopAsync().ConfigureAwait(false); } catch { }
             try { await rec.DisposeAsync().ConfigureAwait(false); } catch { }
         }
         _activeAudio.Clear();
+    }
+
+    private void OnRecorderWarning(object? sender, AudioRecorderWarningEventArgs e)
+    {
+        try
+        {
+            TrackWarning?.Invoke(this, new RecordingTrackWarningEventArgs(e.Kind, e.Device, e.Message));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "TrackWarning subscriber threw for {Device}", e.Device.FriendlyName);
+        }
     }
 
     private static RecordingArtifact BuildArtifact(string label, string path)
